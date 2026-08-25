@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A simple flashcard study application.">
+  <title>CardForge — Flashcards</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand" onclick="showView('dashboard')">
+      <div class="brand-mark">C</div>
+      <div>
+        <strong>CardForge</strong>
+        <span>Flashcard Study App</span>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" id="themeBtn" title="Toggle theme">☾</button>
+      <button class="primary-btn" onclick="openDeckModal()">+ New Deck</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="dashboardView" class="view">
+      <div class="hero">
+        <div>
+          <p class="eyebrow">LEARN • PRACTICE • REMEMBER</p>
+          <h1>Study smarter, one card at a time.</h1>
+          <p class="hero-copy">Create your own decks, practice at your pace, and keep track of your progress.</p>
+        </div>
+        <div class="hero-card">
+          <div class="hero-icon">🎴</div>
+          <div><strong>Ready to study?</strong><span>Choose a deck below.</span></div>
+        </div>
+      </div>
+
+      <div class="section-heading">
+        <div>
+          <h2>Your decks</h2>
+          <p id="deckSummary">Loading decks...</p>
+        </div>
+        <button class="secondary-btn" onclick="openDeckModal()">Create deck</button>
+      </div>
+      <div id="deckGrid" class="deck-grid"></div>
+    </section>
+
+    <section id="manageView" class="view hidden">
+      <div class="view-header">
+        <button class="back-btn" onclick="showView('dashboard')">← Back</button>
+        <div>
+          <p class="eyebrow">DECK</p>
+          <h2 id="manageTitle">Deck</h2>
+          <p id="manageDescription"></p>
+        </div>
+        <div class="header-actions">
+          <button class="secondary-btn" onclick="editCurrentDeck()">Edit deck</button>
+          <button class="primary-btn" onclick="startStudy()">Study now</button>
+        </div>
+      </div>
+      <div class="section-heading compact">
+        <div><h3>Cards</h3><p id="cardSummary"></p></div>
+        <button class="secondary-btn" onclick="openCardModal()">+ Add card</button>
+      </div>
+      <div id="cardList" class="card-list"></div>
+      <div class="history-panel">
+        <h3>Recent study sessions</h3>
+        <div id="historyList"></div>
+      </div>
+    </section>
+
+    <section id="studyView" class="view hidden">
+      <div class="study-header">
+        <button class="back-btn" onclick="leaveStudy()">← Exit</button>
+        <div class="study-title">
+          <span id="studyDeckName">Deck</span>
+          <strong id="studyProgress">1 / 1</strong>
+        </div>
+      </div>
+
+      <div class="progress-track"><div id="progressBar" class="progress-bar"></div></div>
+
+      <div class="study-stage">
+        <div id="flashcard" class="flashcard" onclick="flipCard()" tabindex="0">
+          <div class="flashcard-inner">
+            <div class="flashcard-face flashcard-front">
+              <span class="card-label">QUESTION</span>
+              <div id="questionText" class="flashcard-text"></div>
+              <span class="flip-hint">Click the card to reveal the answer</span>
+            </div>
+            <div class="flashcard-face flashcard-back">
+              <span class="card-label">ANSWER</span>
+              <div id="answerText" class="flashcard-text"></div>
+              <span class="flip-hint">Click the card to see the question</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="answerControls" class="answer-controls hidden">
+          <p>Did you get it right?</p>
+          <div>
+            <button class="wrong-btn" onclick="gradeCard(false)">✕ Not yet</button>
+            <button class="correct-btn" onclick="gradeCard(true)">✓ Got it</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="resultsView" class="view hidden">
+      <div class="results-card">
+        <div class="result-icon">🎉</div>
+        <p class="eyebrow">SESSION COMPLETE</p>
+        <h1>Nice work!</h1>
+        <p id="resultDeck"></p>
+        <div class="score-ring"><span id="resultScore">0%</span></div>
+        <p id="resultMessage" class="result-message"></p>
+        <div class="result-stats">
+          <div><strong id="correctCount">0</strong><span>Correct</span></div>
+          <div><strong id="incorrectCount">0</strong><span>Review</span></div>
+          <div><strong id="resultTotal">0</strong><span>Total</span></div>
+        </div>
+        <div class="result-actions">
+          <button class="secondary-btn" onclick="startStudy()">Study again</button>
+          <button class="primary-btn" onclick="openCurrentDeck()">Back to deck</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="deckModal" class="modal hidden">
+    <div class="modal-backdrop" onclick="closeModals()"></div>
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeModals()">×</button>
+      <p class="eyebrow">DECK</p>
+      <h2 id="deckModalTitle">Create a deck</h2>
+      <form id="deckForm">
+        <label>Name<input id="deckName" required maxlength="80" placeholder="e.g. Biology 101"></label>
+        <label>Description<textarea id="deckDescription" maxlength="240" placeholder="What are you studying?"></textarea></label>
+        <div class="modal-actions">
+          <button type="button" class="secondary-btn" onclick="closeModals()">Cancel</button>
+          <button class="primary-btn" type="submit">Save deck</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="cardModal" class="modal hidden">
+    <div class="modal-backdrop" onclick="closeModals()"></div>
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeModals()">×</button>
+      <p class="eyebrow">FLASHCARD</p>
+      <h2 id="cardModalTitle">Add a card</h2>
+      <form id="cardForm">
+        <label>Question<textarea id="cardQuestion" required placeholder="What do you want to remember?"></textarea></label>
+        <label>Answer<textarea id="cardAnswer" required placeholder="The answer..."></textarea></label>
+        <div class="modal-actions">
+          <button type="button" class="secondary-btn" onclick="closeModals()">Cancel</button>
+          <button class="primary-btn" type="submit">Save card</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
