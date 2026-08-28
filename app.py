@@ -1,5 +1,7 @@
 from flask import Flask, render_template, request, jsonify
 from pathlib import Path
+
+# Imports
 import sqlite3
 import os
 import secrets
@@ -10,6 +12,7 @@ DB_PATH = BASE_DIR / "flashcards.db"
 app = Flask(__name__)
 app.config["JSON_SORT_KEYS"] = False
 
+# Functions
 def get_db():
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
